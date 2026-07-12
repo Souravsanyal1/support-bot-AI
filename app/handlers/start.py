@@ -19,9 +19,8 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     # Prepare language selection keyboard
     keyboard = [
         [
-            InlineKeyboardButton("🇧🇩 বাংলা", callback_data="lang_bn"),
-            InlineKeyboardButton("🇺🇸 English", callback_data="lang_en"),
-            InlineKeyboardButton("🇷🇺 Русский", callback_data="lang_ru")
+            InlineKeyboardButton("RU", callback_data="lang_ru"),
+            InlineKeyboardButton("🇺🇸 English", callback_data="lang_en")
         ]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)

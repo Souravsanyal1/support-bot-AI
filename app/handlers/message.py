@@ -6,7 +6,8 @@ from app.services.memory import (
     get_conversation_history,
     add_message_to_history,
     is_admin,
-    set_n8n_enabled
+    set_n8n_enabled,
+    is_n8n_enabled
 )
 from app.services.ai import generate_reply
 from app.handlers.callback import get_main_menu_keyboard

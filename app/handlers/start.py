@@ -19,7 +19,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     # Prepare language selection keyboard
     keyboard = [
         [
-            InlineKeyboardButton("RU", callback_data="lang_ru"),
+            InlineKeyboardButton("🇷🇺 Russia", callback_data="lang_ru"),
             InlineKeyboardButton("🇺🇸 English", callback_data="lang_en")
         ]
     ]

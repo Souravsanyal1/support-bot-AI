@@ -73,6 +73,56 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
         )
         return
 
+    # Check if the sender is an admin and replies to a forwarded message containing a User ID
+    if is_admin(user.id) and update.message.reply_to_message:
+        reply_to_text = update.message.reply_to_message.text or update.message.reply_to_message.caption
+        if reply_to_text and "ID: " in reply_to_text:
+            import re
+            match = re.search(r"ID:\s*`?(\d+)`?", reply_to_text)
+            if match:
+                target_user_id = int(match.group(1))
+                try:
+                    await context.bot.send_message(chat_id=target_user_id, text=user_text)
+                    await update.message.reply_text(f"✅ Reply sent successfully to user `{target_user_id}`.", parse_mode="Markdown")
+                    return
+                except Exception as e:
+                    await update.message.reply_text(f"❌ Failed to send reply to user `{target_user_id}`.\nError: `{e}`", parse_mode="Markdown")
+                    return
+
+    # Check N8N status
+    n8n_active = await is_n8n_enabled()
+    if not n8n_active and not is_admin(user.id):
+        # Forward to all admins
+        admin_list = []
+        try:
+            admin_list = [int(x.strip()) for x in settings.admin_ids.split(",") if x.strip()]
+        except Exception:
+            admin_list = [6427121076]
+
+        admin_text = (
+            f"📩 **New Message from User** (ID: `{user.id}`, Username: `@{user.username}`, Name: `{user.first_name}`):\n"
+            f"{user_text}\n\n"
+            f"*To reply, just reply to this message directly or use:* `/send {user.id} <message>`"
+        )
+        for admin_id in admin_list:
+            try:
+                await context.bot.send_message(chat_id=admin_id, text=admin_text, parse_mode="Markdown")
+            except Exception as ae:
+                logger.warning(f"Could not forward message to admin {admin_id}: {ae}")
+
+        # Respond to user in their language
+        forward_responses = {
+            "bn": "🇧🇩 আপনার বার্তাটি আমাদের সাপোর্ট টিমের কাছে পাঠানো হয়েছে। খুব শীঘ্রই একজন প্রতিনিধি আপনাকে উত্তর দেবেন।",
+            "en": "🇺🇸 Your message has been forwarded to support. An agent will respond to you shortly.",
+            "ru": "🇷🇺 Ваше сообщение перенаправлено в службу поддержки. Агент ответит вам в ближайшее время."
+        }
+        reply_msg = forward_responses.get(lang, forward_responses["en"])
+        await update.message.reply_text(
+            text=reply_msg,
+            reply_markup=await get_main_menu_keyboard(lang, user.id)
+        )
+        return
+
     # Check if the text matches a main menu button
     is_menu_button = user_text in BUTTON_PROMPTS
     ai_query = BUTTON_PROMPTS[user_text] if is_menu_button else user_text

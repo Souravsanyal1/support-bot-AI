@@ -2,17 +2,9 @@ import logging
 from telegram import Update
 from telegram.ext import ContextTypes
 from app.config import settings
-from app.services.memory import is_n8n_enabled, set_n8n_enabled
+from app.services.memory import is_n8n_enabled, set_n8n_enabled, is_admin
 
 logger = logging.getLogger(__name__)
-
-def is_admin(user_id: int) -> bool:
-    try:
-        admin_list = [int(x.strip()) for x in settings.admin_ids.split(",") if x.strip()]
-        return user_id in admin_list
-    except Exception:
-        # Fallback to default admin if parsing fails
-        return user_id == 6427121076
 
 async def n8n_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """

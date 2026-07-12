@@ -125,3 +125,15 @@ async def set_n8n_enabled(enabled: bool) -> None:
         {"$set": {"value": enabled, "updated_at": datetime.utcnow()}},
         upsert=True
     )
+
+def is_admin(user_id: int) -> bool:
+    """
+    Checks if a user is an admin by parsing the configured ADMIN_IDS.
+    """
+    from app.config import settings
+    try:
+        admin_list = [int(x.strip()) for x in settings.admin_ids.split(",") if x.strip()]
+        return user_id in admin_list
+    except Exception:
+        # Fallback to default admin
+        return user_id == 6427121076

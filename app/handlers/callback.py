@@ -1,13 +1,14 @@
 import logging
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
 from telegram.ext import ContextTypes
-from app.services.memory import update_user_language
+from app.services.memory import update_user_language, is_admin, is_n8n_enabled
 
 logger = logging.getLogger(__name__)
 
-def get_main_menu_keyboard(lang: str = "en") -> ReplyKeyboardMarkup:
+async def get_main_menu_keyboard(lang: str = "en", user_id: int = None) -> ReplyKeyboardMarkup:
     """
     Returns the main menu keyboard with required buttons in the target language.
+    If the user is an admin, appends N8N toggle button.
     """
     lang = lang.lower() if lang else "en"
     if lang == "ru":
@@ -25,6 +26,13 @@ def get_main_menu_keyboard(lang: str = "en") -> ReplyKeyboardMarkup:
             [KeyboardButton("❓ FAQ"), KeyboardButton("📖 Guide")],
             [KeyboardButton("📞 Support")]
         ]
+
+    # Admin actions
+    if user_id is not None and is_admin(user_id):
+        n8n_on = await is_n8n_enabled()
+        n8n_btn_text = "🔌 N8N: ON" if n8n_on else "🔌 N8N: OFF"
+        keyboard.append([KeyboardButton(n8n_btn_text)])
+
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
 async def language_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -60,7 +68,7 @@ async def language_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     # Show reply keyboard with menu items
     await query.message.reply_text(
         text=welcome_text,
-        reply_markup=get_main_menu_keyboard(lang_code)
+        reply_markup=await get_main_menu_keyboard(lang_code, telegram_id)
     )
     
     # Delete the inline language selector message to clean up the chat

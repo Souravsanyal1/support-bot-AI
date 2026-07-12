@@ -4,7 +4,9 @@ from telegram.ext import ContextTypes
 from app.services.memory import (
     get_or_create_user,
     get_conversation_history,
-    add_message_to_history
+    add_message_to_history,
+    is_admin,
+    set_n8n_enabled
 )
 from app.services.ai import generate_reply
 from app.handlers.callback import get_main_menu_keyboard
@@ -57,6 +59,20 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
         await start_command(update, context)
         return
 
+    # Check if the user is an admin and clicked the N8N toggle button
+    if is_admin(user.id) and user_text in ["🔌 N8N: ON", "🔌 N8N: OFF"]:
+        current_status = "ON" if "ON" in user_text else "OFF"
+        new_status = not (current_status == "ON")
+        await set_n8n_enabled(new_status)
+        status_str = "🟢 ON (Enabled)" if new_status else "🔴 OFF (Disabled)"
+        
+        reply_markup = await get_main_menu_keyboard(lang, user.id)
+        await update.message.reply_text(
+            text=f"🔌 N8N integration status updated to: {status_str}",
+            reply_markup=reply_markup
+        )
+        return
+
     # Check if the text matches a main menu button
     is_menu_button = user_text in BUTTON_PROMPTS
     ai_query = BUTTON_PROMPTS[user_text] if is_menu_button else user_text
@@ -84,6 +100,6 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
     # Respond to user
     await update.message.reply_text(
         text=reply_text,
-        reply_markup=get_main_menu_keyboard(lang),
+        reply_markup=await get_main_menu_keyboard(lang, user.id),
         parse_mode="Markdown"
     )

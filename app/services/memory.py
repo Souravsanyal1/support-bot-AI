@@ -104,3 +104,24 @@ async def add_message_to_history(telegram_id: int, role: str, content: str) -> N
         },
         upsert=True
     )
+
+async def is_n8n_enabled() -> bool:
+    """
+    Checks if the N8N/MCP integration is enabled in settings.
+    """
+    db = get_db()
+    setting = await db.settings.find_one({"key": "n8n_enabled"})
+    if setting is None:
+        return True  # Default to True (ON)
+    return setting.get("value", True)
+
+async def set_n8n_enabled(enabled: bool) -> None:
+    """
+    Enables or disables N8N/MCP integration.
+    """
+    db = get_db()
+    await db.settings.update_one(
+        {"key": "n8n_enabled"},
+        {"$set": {"value": enabled, "updated_at": datetime.utcnow()}},
+        upsert=True
+    )

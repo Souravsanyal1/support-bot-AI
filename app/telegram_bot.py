@@ -12,6 +12,7 @@ from app.handlers.start import start_command
 from app.handlers.callback import language_callback
 from app.handlers.message import text_message_handler
 from app.handlers.photo import photo_handler
+from app.handlers.admin import n8n_command, send_command
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,8 @@ def build_telegram_app() -> Application:
 
     # Register handlers
     app.add_handler(CommandHandler("start", start_command))
+    app.add_handler(CommandHandler("n8n", n8n_command))
+    app.add_handler(CommandHandler("send", send_command))
     app.add_handler(CallbackQueryHandler(language_callback, pattern="^lang_"))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, text_message_handler))
     app.add_handler(MessageHandler(filters.PHOTO, photo_handler))

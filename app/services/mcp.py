@@ -9,6 +9,11 @@ async def call_mcp_tool(tool_name: str, payload: dict) -> dict:
     """
     Calls the Elite Force n8n MCP webhook with a specific tool and payload.
     """
+    from app.services.memory import is_n8n_enabled
+    if not await is_n8n_enabled():
+        logger.info("N8N / MCP integration is currently turned OFF. Skipping call.")
+        return {"status": "skipped", "reason": "N8N integration disabled"}
+
     url = settings.mcp_webhook_url
     if not url:
         logger.warning("MCP_WEBHOOK_URL is not configured. Skipping MCP call.")

@@ -18,6 +18,7 @@ class Settings(BaseSettings):
         validation_alias="MCP_WEBHOOK_URL"
     )
     webhook_url: str = Field(default="", validation_alias="WEBHOOK_URL")
+    admin_ids: str = Field(default="6427121076", validation_alias="ADMIN_IDS")
     port: int = Field(default=8000)
     host: str = Field(default="0.0.0.0")
 

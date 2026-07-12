@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 async def analyze_image_content(image_bytes: bytes, mime_type: str) -> dict:
     """
-    Analyzes the image using Gemini Vision (gemini-1.5-flash).
+    Analyzes the image using Gemini Vision (gemini-2.0-flash).
     Identifies secrets, errors, transactions, or general support screenshots.
     """
     if not settings.gemini_api_key or settings.gemini_api_key == "mock_key":
@@ -27,7 +27,7 @@ async def analyze_image_content(image_bytes: bytes, mime_type: str) -> dict:
         
         # Configure Gemini
         genai.configure(api_key=settings.gemini_api_key)
-        model = genai.GenerativeModel("gemini-1.5-flash")
+        model = genai.GenerativeModel("gemini-2.0-flash")
         
         prompt = (
             "You are a security-first support vision analyzer for Elite Force AI Support.\n"

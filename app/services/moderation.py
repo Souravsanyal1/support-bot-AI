@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 async def moderate_image(image_bytes: bytes, mime_type: str) -> dict:
     """
-    Moderates the image using Gemini Vision (gemini-1.5-flash).
+    Moderates the image using Gemini Vision (gemini-2.0-flash).
     Returns a dict: {"safe": bool, "risk_level": str, "reason": str}
     """
     if not settings.gemini_api_key or settings.gemini_api_key == "mock_key":
@@ -23,7 +23,7 @@ async def moderate_image(image_bytes: bytes, mime_type: str) -> dict:
         
         # Configure Gemini
         genai.configure(api_key=settings.gemini_api_key)
-        model = genai.GenerativeModel("gemini-1.5-flash")
+        model = genai.GenerativeModel("gemini-2.0-flash")
         
         prompt = (
             "Analyze this image. Check if it contains any of the following:\n"

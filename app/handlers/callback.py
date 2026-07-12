@@ -5,16 +5,32 @@ from app.services.memory import update_user_language
 
 logger = logging.getLogger(__name__)
 
-def get_main_menu_keyboard() -> ReplyKeyboardMarkup:
+def get_main_menu_keyboard(lang: str = "en") -> ReplyKeyboardMarkup:
     """
-    Returns the main menu keyboard with required buttons.
+    Returns the main menu keyboard with required buttons in the target language.
     """
-    keyboard = [
-        [KeyboardButton("🏠 Home"), KeyboardButton("❓ FAQ")],
-        [KeyboardButton("🪙 EForce Token"), KeyboardButton("💰 Withdraw")],
-        [KeyboardButton("👥 Referral"), KeyboardButton("📖 Guide")],
-        [KeyboardButton("📞 Support")]
-    ]
+    lang = lang.lower() if lang else "en"
+    if lang == "ru":
+        keyboard = [
+            [KeyboardButton("🏠 Главная"), KeyboardButton("❓ FAQ")],
+            [KeyboardButton("🪙 Токен EForce"), KeyboardButton("💰 Вывод")],
+            [KeyboardButton("👥 Рефералы"), KeyboardButton("📖 Руководство")],
+            [KeyboardButton("📞 Поддержка")]
+        ]
+    elif lang == "bn":
+        keyboard = [
+            [KeyboardButton("🏠 হোম"), KeyboardButton("❓ FAQ")],
+            [KeyboardButton("🪙 ই-ফোর্স টোকেন"), KeyboardButton("💰 উত্তোলন")],
+            [KeyboardButton("👥 রেফারেল"), KeyboardButton("📖 নির্দেশিকা")],
+            [KeyboardButton("📞 সাপোর্ট")]
+        ]
+    else:
+        keyboard = [
+            [KeyboardButton("🏠 Home"), KeyboardButton("❓ FAQ")],
+            [KeyboardButton("🪙 EForce Token"), KeyboardButton("💰 Withdraw")],
+            [KeyboardButton("👥 Referral"), KeyboardButton("📖 Guide")],
+            [KeyboardButton("📞 Support")]
+        ]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
 async def language_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -50,7 +66,7 @@ async def language_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     # Show reply keyboard with menu items
     await query.message.reply_text(
         text=welcome_text,
-        reply_markup=get_main_menu_keyboard()
+        reply_markup=get_main_menu_keyboard(lang_code)
     )
     
     # Delete the inline language selector message to clean up the chat

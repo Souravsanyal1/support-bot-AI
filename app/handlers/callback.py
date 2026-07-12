@@ -12,23 +12,17 @@ def get_main_menu_keyboard(lang: str = "en") -> ReplyKeyboardMarkup:
     lang = lang.lower() if lang else "en"
     if lang == "ru":
         keyboard = [
-            [KeyboardButton("🏠 Главная"), KeyboardButton("❓ FAQ")],
-            [KeyboardButton("🪙 Токен EForce"), KeyboardButton("💰 Вывод")],
-            [KeyboardButton("👥 Рефералы"), KeyboardButton("📖 Руководство")],
+            [KeyboardButton("❓ FAQ"), KeyboardButton("📖 Руководство")],
             [KeyboardButton("📞 Поддержка")]
         ]
     elif lang == "bn":
         keyboard = [
-            [KeyboardButton("🏠 হোম"), KeyboardButton("❓ FAQ")],
-            [KeyboardButton("🪙 ই-ফোর্স টোকেন"), KeyboardButton("💰 উত্তোলন")],
-            [KeyboardButton("👥 রেফারেল"), KeyboardButton("📖 নির্দেশিকা")],
+            [KeyboardButton("❓ FAQ"), KeyboardButton("📖 নির্দেশিকা")],
             [KeyboardButton("📞 সাপোর্ট")]
         ]
     else:
         keyboard = [
-            [KeyboardButton("🏠 Home"), KeyboardButton("❓ FAQ")],
-            [KeyboardButton("🪙 EForce Token"), KeyboardButton("💰 Withdraw")],
-            [KeyboardButton("👥 Referral"), KeyboardButton("📖 Guide")],
+            [KeyboardButton("❓ FAQ"), KeyboardButton("📖 Guide")],
             [KeyboardButton("📞 Support")]
         ]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)

@@ -38,7 +38,7 @@ async def generate_reply(telegram_id: int, user_message: str, lang: str, history
         # Configure Gemini
         genai.configure(api_key=settings.gemini_api_key)
         model = genai.GenerativeModel(
-            model_name="gemini-2.0-flash",
+            model_name="gemini-2.5-flash",
             system_instruction=SYSTEM_PROMPT
         )
 

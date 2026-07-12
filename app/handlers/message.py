@@ -1,0 +1,72 @@
+import logging
+from telegram import Update
+from telegram.ext import ContextTypes
+from app.services.memory import (
+    get_or_create_user,
+    get_conversation_history,
+    add_message_to_history
+)
+from app.services.ai import generate_reply
+from app.handlers.callback import get_main_menu_keyboard
+
+logger = logging.getLogger(__name__)
+
+# Menu button actions map to prompt helpers
+BUTTON_PROMPTS = {
+    "🏠 Home": "Introduce the Elite Force ecosystem and welcome me home.",
+    "❓ FAQ": "List the top Frequently Asked Questions (FAQ) for Elite Force.",
+    "🪙 EForce Token": "Explain the EForce Token details (contract, supply, utility, burn, liquidity, and roadmap).",
+    "💰 Withdraw": "Explain withdrawal guidelines (minimum amount, fees, network, requirements, processing time, status).",
+    "👥 Referral": "Explain referral levels, commission requirements, and rewards rules.",
+    "📖 Guide": "Provide a quick guide on how to mine and troubleshoot mining issues.",
+    "📞 Support": "Provide contact details for Elite Force Support and warn against scams."
+}
+
+async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """
+    Handles standard text messages and menu button selections.
+    """
+    user = update.effective_user
+    chat_id = update.effective_chat.id
+    user_text = update.message.text.strip()
+
+    # Get user profile
+    user_profile = await get_or_create_user(telegram_id=user.id, username=user.username)
+    lang = user_profile.get("language")
+
+    # If language not chosen, default to start flow
+    if not lang:
+        from app.handlers.start import start_command
+        await start_command(update, context)
+        return
+
+    # Check if the text matches a main menu button
+    is_menu_button = user_text in BUTTON_PROMPTS
+    ai_query = BUTTON_PROMPTS[user_text] if is_menu_button else user_text
+
+    # Show typing indicator
+    await context.bot.send_chat_action(chat_id=chat_id, action="typing")
+
+    # Get last 20 messages for context
+    history = await get_conversation_history(telegram_id=user.id)
+
+    # Save user message to database history
+    await add_message_to_history(telegram_id=user.id, role="user", content=user_text)
+
+    # Generate reply from Gemini AI
+    reply_text = await generate_reply(
+        telegram_id=user.id,
+        user_message=ai_query,
+        lang=lang,
+        history=history
+    )
+
+    # Save assistant reply to database history
+    await add_message_to_history(telegram_id=user.id, role="assistant", content=reply_text)
+
+    # Respond to user
+    await update.message.reply_text(
+        text=reply_text,
+        reply_markup=get_main_menu_keyboard(),
+        parse_mode="Markdown"
+    )

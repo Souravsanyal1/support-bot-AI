@@ -10,6 +10,7 @@ from app.services.memory import (
 )
 from app.services.ai import generate_reply
 from app.handlers.callback import get_main_menu_keyboard
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 

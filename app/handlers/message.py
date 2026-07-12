@@ -60,6 +60,23 @@ async def text_message_handler(update: Update, context: ContextTypes.DEFAULT_TYP
         await start_command(update, context)
         return
 
+    # Check if the user wants to change language from the menu
+    if user_text in ["🌐 Language", "🌐 Язык", "🌐 ভাষা"]:
+        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+        keyboard = [
+            [
+                InlineKeyboardButton("🇷🇺 Russia", callback_data="lang_ru"),
+                InlineKeyboardButton("🇺🇸 English", callback_data="lang_en")
+            ]
+        ]
+        reply_markup = InlineKeyboardMarkup(keyboard)
+        welcome_text = "👋 Welcome to Elite Force\n\nPlease choose your language."
+        await update.message.reply_text(
+            text=welcome_text,
+            reply_markup=reply_markup
+        )
+        return
+
     # Check if the user is an admin and clicked the N8N toggle button
     if is_admin(user.id) and user_text in ["🔌 N8N: ON", "🔌 N8N: OFF"]:
         current_status = "ON" if "ON" in user_text else "OFF"

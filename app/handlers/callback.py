@@ -14,17 +14,17 @@ async def get_main_menu_keyboard(lang: str = "en", user_id: int = None) -> Reply
     if lang == "ru":
         keyboard = [
             [KeyboardButton("❓ FAQ"), KeyboardButton("📖 Руководство")],
-            [KeyboardButton("📞 Поддержка")]
+            [KeyboardButton("📞 Поддержка"), KeyboardButton("🌐 Язык")]
         ]
     elif lang == "bn":
         keyboard = [
             [KeyboardButton("❓ FAQ"), KeyboardButton("📖 নির্দেশিকা")],
-            [KeyboardButton("📞 সাপোর্ট")]
+            [KeyboardButton("📞 সাপোর্ট"), KeyboardButton("🌐 ভাষা")]
         ]
     else:
         keyboard = [
             [KeyboardButton("❓ FAQ"), KeyboardButton("📖 Guide")],
-            [KeyboardButton("📞 Support")]
+            [KeyboardButton("📞 Support"), KeyboardButton("🌐 Language")]
         ]
 
     # Admin actions
